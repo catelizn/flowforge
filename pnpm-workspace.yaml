@@ -6,4 +6,5 @@ allowBuilds:
   '@scarf/scarf': false
   msgpackr-extract: false
   prisma: false
+  sharp: false
   unrs-resolver: false
