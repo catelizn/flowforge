@@ -57,4 +57,63 @@ describe('App (e2e)', () => {
       .set('Authorization', `Bearer ${access_token}`)
       .expect(200);
   });
+
+  it('runs a workflow through the queue', async () => {
+    const email = `e2e-exec-${Date.now()}@flowforge.local`;
+
+    const register = await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({ email, password: 'supersecret123' })
+      .expect(201);
+
+    const { access_token } = register.body;
+    const auth = { Authorization: `Bearer ${access_token}` };
+
+    const workflow = await request(app.getHttpServer())
+      .post('/workflows')
+      .set(auth)
+      .send({
+        name: 'Queue test',
+        definition: {
+          nodes: [
+            { id: 'a', type: 'fetch' },
+            { id: 'b', type: 'transform' },
+            { id: 'c', type: 'send' },
+          ],
+        },
+      })
+      .expect(201);
+
+    const execution = await request(app.getHttpServer())
+      .post(`/workflows/${workflow.body.id}/executions`)
+      .set(auth)
+      .expect(201);
+
+    const executionId = execution.body.id;
+    let status = execution.body.status;
+    let checkpoints: unknown[] = [];
+
+    for (let i = 0; i < 30 && status !== 'completed'; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+
+      const res = await request(app.getHttpServer())
+        .get(`/executions/${executionId}`)
+        .set(auth)
+        .expect(200);
+
+      status = res.body.status;
+      checkpoints = res.body.checkpoint ?? [];
+    }
+
+    expect(status).toBe('completed');
+    expect(checkpoints).toHaveLength(3);
+
+    const restored = await request(app.getHttpServer())
+      .post(`/executions/${executionId}/checkpoints/1/restore`)
+      .set(auth)
+      .expect(201);
+
+    expect(restored.body.status).toBe('restored');
+    expect(restored.body.checkpoint).toHaveLength(2);
+  });
 });

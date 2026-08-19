@@ -40,9 +40,7 @@ describe('WorkflowsService', () => {
   it('throws when the workflow does not belong to the user', async () => {
     prisma.workflow.findFirst.mockResolvedValue(null);
 
-    await expect(service.findOne('missing', 'user-1')).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(service.findOne('missing', 'user-1')).rejects.toThrow(NotFoundException);
   });
 
   it('scopes created workflows to the current user', async () => {
