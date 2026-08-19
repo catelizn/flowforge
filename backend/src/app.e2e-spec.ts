@@ -8,6 +8,8 @@ describe('App (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
+    process.env.AI_BASE_URL = 'http://127.0.0.1:1/v1';
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -115,5 +117,26 @@ describe('App (e2e)', () => {
 
     expect(restored.body.status).toBe('restored');
     expect(restored.body.checkpoint).toHaveLength(2);
+  });
+
+  it('degrades gracefully when the AI service is down', async () => {
+    const email = `e2e-ai-${Date.now()}@flowforge.local`;
+
+    const register = await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({ email, password: 'supersecret123' })
+      .expect(201);
+
+    const auth = { Authorization: `Bearer ${register.body.access_token}` };
+
+    await request(app.getHttpServer())
+      .post('/ai/analyze')
+      .set(auth)
+      .send({ name: 'W', definition: { nodes: [] } })
+      .expect(503);
+
+    const health = await request(app.getHttpServer()).get('/health').expect(200);
+
+    expect(health.body.ai).toBe('down');
   });
 });
