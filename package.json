@@ -1,0 +1,9 @@
+{
+  "name": "flowforge",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter backend dev",
+    "dev:backend": "pnpm --filter backend dev"
+  }
+}
