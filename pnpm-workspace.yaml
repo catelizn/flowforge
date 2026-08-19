@@ -3,4 +3,5 @@ packages:
   - "frontend"
 allowBuilds:
   '@prisma/engines': false
+  '@scarf/scarf': false
   prisma: false

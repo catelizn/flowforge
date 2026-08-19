@@ -50,10 +50,7 @@ export class AuthService {
       '7d') as JwtSignOptions['expiresIn'];
 
     return {
-      access_token: await this.jwtService.signAsync(
-        { sub: userId, email },
-        { expiresIn },
-      ),
+      access_token: await this.jwtService.signAsync({ sub: userId, email }, { expiresIn }),
     };
   }
 }

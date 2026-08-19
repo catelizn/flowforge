@@ -1,15 +1,8 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-  Req,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 import { CreateWorkflowDto } from './dto/create-workflow.dto';
+import { ListWorkflowsDto } from './dto/list-workflows.dto';
 import { UpdateWorkflowDto } from './dto/update-workflow.dto';
 import { WorkflowsService } from './workflows.service';
 
@@ -17,13 +10,15 @@ interface AuthenticatedRequest extends Request {
   user: { id: string; email: string };
 }
 
+@ApiTags('workflows')
+@ApiBearerAuth()
 @Controller('workflows')
 export class WorkflowsController {
   constructor(private workflowsService: WorkflowsService) {}
 
   @Get()
-  findAll(@Req() req: AuthenticatedRequest) {
-    return this.workflowsService.findAll(req.user.id);
+  findAll(@Req() req: AuthenticatedRequest, @Query() query: ListWorkflowsDto) {
+    return this.workflowsService.findAll(req.user.id, query);
   }
 
   @Get(':id')
