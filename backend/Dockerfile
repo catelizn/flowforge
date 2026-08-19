@@ -11,7 +11,7 @@ ENV DATABASE_URL="postgresql://postgres:postgres@localhost:5432/flowforge?schema
 
 RUN pnpm install --frozen-lockfile && pnpm --filter backend build
 
-RUN pnpm --filter=backend deploy --prod /prod/backend
+RUN pnpm --filter=backend deploy --prod --legacy /prod/backend
 
 FROM node:24-alpine
 
