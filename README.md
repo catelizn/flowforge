@@ -1,4 +1,4 @@
-# FlowForge
+# WoFlowOrchestr
 
 [![CI](https://github.com/catelizn/flowforge/actions/workflows/ci.yml/badge.svg)](https://github.com/catelizn/flowforge/actions)
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
@@ -15,7 +15,7 @@
 
 ## What it does
 
-FlowForge is an enterprise workflow orchestration platform. You build workflows out of steps, run them through an async queue, watch every step complete in real time — and rewind failed runs to any checkpoint instead of restarting from scratch. A pluggable AI layer reviews workflows and suggests steps from a plain task description.
+WoFlowOrchestr is an enterprise workflow orchestration platform. You build workflows out of steps, run them through an async queue, watch every step complete in real time — and rewind failed runs to any checkpoint instead of restarting from scratch. A pluggable AI layer reviews workflows and suggests steps from a plain task description.
 
 **Main flows:**
 
